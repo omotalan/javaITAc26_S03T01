@@ -8,10 +8,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class InMemoryBookingRepository {
+public class InMemoryBookingRepository implements BookingRepository {
 
     private final Map<Long, Booking> bookings = new HashMap<>();
     private long nextId = 1;
+
+    public InMemoryBookingRepository() {
+    }
 
     public Booking save(Booking booking) {
         Long id = booking.getId();

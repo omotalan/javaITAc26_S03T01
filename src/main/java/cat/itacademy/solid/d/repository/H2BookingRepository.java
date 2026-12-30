@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class H2BookingRepository implements AutoCloseable {
+public class H2BookingRepository implements AutoCloseable, BookingRepository {
 
     // Una única conexió oberta: una base H2 en memòria desapareix quan es tanca l'última connexió.
     private final Connection connection;
