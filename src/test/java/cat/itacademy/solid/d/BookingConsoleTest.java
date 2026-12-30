@@ -159,7 +159,8 @@ class BookingConsoleTest {
                 repository,
                 new BookingService(repository),
                 new ConsoleInput(new ByteArrayInputStream(input.getBytes()), out),
-                out
+                out,
+                1
         ).run();
 
         return bytes.toString();
