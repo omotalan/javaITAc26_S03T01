@@ -6,6 +6,8 @@ import cat.itacademy.solid.d.repository.H2BookingRepository;
 import cat.itacademy.solid.d.repository.InMemoryBookingRepository;
 import cat.itacademy.solid.d.service.BookingService;
 
+import java.time.Clock;
+
 public class BookingApp {
 
     public static void main(String[] args) {
@@ -17,11 +19,11 @@ public class BookingApp {
 
         if (input.readIntInRange("Tria persistència (1-2): ", 1, 2) == 2) {
             InMemoryBookingRepository repository = new InMemoryBookingRepository();
-            BookingService service = new BookingService(repository);
+            BookingService service = new BookingService(repository, Clock.systemDefaultZone());
             new BookingConsole(repository, service, input, System.out, 2).run();
         } else {
             try (H2BookingRepository repository = new H2BookingRepository("jdbc:h2:mem:bookings")) {
-                BookingService service = new BookingService(repository);
+                BookingService service = new BookingService(repository, Clock.systemDefaultZone());
 
                 new BookingConsole(repository, service, input, System.out, 1).run();
             }
