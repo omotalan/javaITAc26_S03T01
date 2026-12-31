@@ -7,10 +7,9 @@ import cat.itacademy.solid.d.model.BookingStatus;
 import cat.itacademy.solid.d.repository.H2BookingRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
+import java.time.*;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,13 +18,15 @@ class BookingServiceTest {
 
     private H2BookingRepository repository;
     private BookingService service;
+    Clock fixed = Clock.fixed(Instant.parse("2026-01-01T10:00:00Z"), ZoneId.of("UTC"));
+
 
     @BeforeEach
     void setUp() {
         repository = new H2BookingRepository(
                 "jdbc:h2:mem:" + UUID.randomUUID()
         );
-        service = new BookingService(repository);
+        service = new BookingService(repository, fixed);
     }
 
     @AfterEach
@@ -35,7 +36,10 @@ class BookingServiceTest {
 
     @Test
     void ownerShouldCancelBookingMoreThan24HoursBeforeStart() {
-        Long id = save(LocalDateTime.now().plusHours(48));
+        Long id = save(LocalDateTime.ofInstant(
+                fixed.instant().plus(Duration.ofHours(48)),
+                fixed.getZone()
+        ));
 
         service.cancelBooking("CUSTOMER-001", id);
 
@@ -46,7 +50,10 @@ class BookingServiceTest {
 
     @Test
     void customerShouldNotCancelAnotherCustomersBooking() {
-        Long id = save(LocalDateTime.now().plusHours(48));
+        Long id = save(LocalDateTime.ofInstant(
+                fixed.instant().plus(Duration.ofHours(48)),
+                fixed.getZone()
+        ));
 
         assertThrows(
                 BookingAccessDeniedException.class,
@@ -56,7 +63,10 @@ class BookingServiceTest {
 
     @Test
     void ownerShouldNotCancelLessThan24HoursBeforeStart() {
-        Long id = save(LocalDateTime.now().plusHours(2));
+        Long id = save(LocalDateTime.ofInstant(
+                fixed.instant().plus(Duration.ofHours(2)),
+                fixed.getZone()
+        ));
 
         assertThrows(
                 CancellationPeriodExpiredException.class,
@@ -72,13 +82,15 @@ class BookingServiceTest {
         );
     }
 
-    @Disabled("Fràgil: no podem controlar l'hora. Habilita'l per veure'l fallar i després fes-lo determinista.")
     @Test
     void ownerShouldCancelExactly24HoursBeforeStart() {
         // Volem provar el límit exacte, però el servei llegeix el seu propi LocalDateTime.now().
         // Quan s'executa, ja han passat uns mil·lisegons i som a "24 h menys una mica": la reserva
         // queda fora de termini i el test falla, encara que la regla diu que el límit és vàlid.
-        Long id = save(LocalDateTime.now().plusHours(24));
+        Long id = save(LocalDateTime.ofInstant(
+                fixed.instant().plus(Duration.ofHours(24)),
+                fixed.getZone()
+        ));
 
         assertDoesNotThrow(() -> service.cancelBooking("CUSTOMER-001", id));
     }
