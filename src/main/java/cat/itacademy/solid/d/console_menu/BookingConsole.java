@@ -3,7 +3,7 @@ package cat.itacademy.solid.d.console_menu;
 import cat.itacademy.solid.d.exception.BookingAccessDeniedException;
 import cat.itacademy.solid.d.exception.CancellationPeriodExpiredException;
 import cat.itacademy.solid.d.model.Booking;
-import cat.itacademy.solid.d.repository.H2BookingRepository;
+import cat.itacademy.solid.d.repository.BookingRepository;
 import cat.itacademy.solid.d.service.BookingService;
 
 import java.io.PrintStream;
@@ -17,27 +17,30 @@ public class BookingConsole {
     private static final int MENU_WIDTH = 48;
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    private final H2BookingRepository repository;
+    private final BookingRepository repository;
     private final BookingService service;
     private final ConsoleInput input;
     private final PrintStream out;
+    private final int persistenceInput;
 
     public BookingConsole(
-            H2BookingRepository repository,
+            BookingRepository repository,
             BookingService service,
             ConsoleInput input,
-            PrintStream out
+            PrintStream out,
+            int persistenceInput
     ) {
         this.repository = repository;
         this.service = service;
         this.input = input;
         this.out = out;
+        this.persistenceInput = persistenceInput;
     }
 
     public void run() {
         try {
             while (true) {
-                printMenu();
+                printMenu(this.persistenceInput);
 
                 switch (input.readIntInRange("Tria una opció (0-4): ", 0, 4)) {
                     case 1 -> listBookings();
@@ -59,13 +62,15 @@ public class BookingConsole {
         }
     }
 
-    private void printMenu() {
+    private void printMenu(int persistenceInput) {
         out.println();
         out.println("╔" + "═".repeat(MENU_WIDTH) + "╗");
         out.println("║" + center("RESERVES DE SALES") + "║");
         out.println("╠" + "═".repeat(MENU_WIDTH) + "╣");
-        printMenuLine("Persistència : H2 (base de dades en memòria)");
-        printMenuLine("Hora actual  : LocalDateTime.now()");
+        if (persistenceInput == 1) {
+            printMenuLine("Persistència : H2 (base de dades en memòria)");
+        } else {printMenuLine("Persistència : directament en memòria (Map)");}
+        printMenuLine("Hora actual  : " + LocalDateTime.now());
         out.println("╠" + "═".repeat(MENU_WIDTH) + "╣");
         printMenuLine("[1] Llistar totes les reserves");
         printMenuLine("[2] Veure reserva per id");

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.time.Clock;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -157,9 +158,10 @@ class BookingConsoleTest {
 
         new BookingConsole(
                 repository,
-                new BookingService(repository),
+                new BookingService(repository, Clock.systemDefaultZone()),
                 new ConsoleInput(new ByteArrayInputStream(input.getBytes()), out),
-                out
+                out,
+                1
         ).run();
 
         return bytes.toString();
