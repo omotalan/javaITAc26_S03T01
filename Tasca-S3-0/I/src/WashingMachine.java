@@ -1,4 +1,4 @@
-public class WashingMachine implements MachineActions {
+public class WashingMachine implements OnOff, Wash {
 
     @Override
     public void turnOn() {
@@ -8,16 +8,6 @@ public class WashingMachine implements MachineActions {
     @Override
     public void turnOff() {
         System.out.println("WashingMachine is OFF");
-    }
-
-    @Override
-    public void heat() {
-        System.out.println("Heat operation does not apply to WashingMachine.");
-    }
-
-    @Override
-    public void cool() {
-        System.out.println("Cool operation does not apply to WashingMachine.");
     }
 
     @Override
