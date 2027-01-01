@@ -1,3 +1,9 @@
+# EXPLICACIO
+
+## NOTA IMPORTANT:
+He creat la classe Clavichord sense implementar la interfície Instrument a propòsit
+per demostrar l'error i llançar l'excepció "Unknown instrument".
+
 ## Quina part del codi és massa exposada a modificacions (codi original):
 El mètode play(String) utilitza una cadena de if-else sobre el nom de l'instrument. Cada vegada que s'afegeix
 un instrument nou cal modificar aquest mateix mètode, violant el principi obert/tancat: afegir un instrument
